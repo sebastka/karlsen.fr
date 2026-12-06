@@ -1,0 +1,9 @@
+{{- /*
+  BIMI logo (SVG Tiny PS), at the fixed URL the default._bimi TXT record names:
+  params.bimi.logo (under assets/), published at params.bimi.path (default bimi.svg).
+*/ -}}
+{{- with site.Params.bimi -}}
+  {{- $logo := resources.Get .logo -}}
+  {{- if not $logo -}}{{- errorf "wellknown: bimi.logo %q not found in assets" .logo -}}{{- end -}}
+  {{- ($logo | resources.Copy (.path | default "bimi.svg")).Publish -}}
+{{- end -}}

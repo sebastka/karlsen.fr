@@ -1,0 +1,7 @@
+{{- /* Returns site.Params.identities, each with email filled in (default <local>@<domain>) */ -}}
+{{- $out := slice -}}
+{{- range site.Params.identities -}}
+  {{- $email := .email | default (printf "%s@%s" .local site.Params.domain) -}}
+  {{- $out = $out | append (merge . (dict "email" (lower $email))) -}}
+{{- end -}}
+{{- return $out -}}

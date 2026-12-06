@@ -1,0 +1,13 @@
+.*
+!.dockerignore
+!.envrc
+!.github
+!.gitignore
+!.yamllint.yaml
+
+# Hugo output and cache
+/public/
+/resources/
+
+# nix build
+/result

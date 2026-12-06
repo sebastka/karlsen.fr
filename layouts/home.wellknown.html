@@ -1,0 +1,37 @@
+{{- /*
+  The home page's wellknown output (config/_default/hugo.yaml): what each
+  hostname role publishes besides the pages. bin/build.sh passes the role in
+  HUGO_PARAMS_ROLE; the www build leaves it unset. Renders nothing, so Hugo
+  writes no wellknown.html.
+*/ -}}
+{{- $role := site.Params.role | default "www" -}}
+
+{{- if eq $role "www" -}}
+  {{- partial "wellknown/discovery.html" . -}}
+  {{- partial "wellknown/libravatar.html" . -}}
+  {{- partial "wellknown/bimi.html" . -}}
+
+{{- else if eq $role "other" -}}  {{- /* Apex and the other domains: redirect, but answer discovery */ -}}
+  {{- partial "wellknown/discovery.html" . -}}
+  {{- partial "redirect.html" . -}}
+
+{{- else if eq $role "autoconfig" -}}
+  {{- partial "wellknown/autoconfig.html" (dict "path" "mail/config-v1.1.xml") -}}
+  {{- partial "redirect.html" . -}}
+
+{{- else if eq $role "mta-sts" -}}
+  {{- partial "wellknown/mta-sts.html" . -}}
+  {{- partial "redirect.html" . -}}
+
+{{- else if eq $role "openpgpkey" -}}  {{- /* WKD advanced method */ -}}
+  {{- partial "wellknown/wkd.html" (dict "prefix" (printf ".well-known/openpgpkey/%s" site.Params.domain)) -}}
+  {{- partial "redirect.html" . -}}
+
+{{- else if eq $role "nginx" -}}  {{- /* Not a hostname: configuration the web server includes */ -}}
+  {{- partial "wellknown/nginx-webfinger.html" (dict "path" "webfinger.conf") -}}
+  {{- $csp := printf "add_header Content-Security-Policy \"%s\" always;\n" (partial "prompt/csp.html" .) -}}
+  {{- (resources.FromString "csp.conf" (printf "# Generated from modules/prompt (csp.html): the policy pins js/main.js by its SRI hash.\n%s" $csp)).Publish -}}
+
+{{- else -}}
+  {{- errorf "Unknown role %q: pass www, other, autoconfig, mta-sts, openpgpkey or nginx in HUGO_PARAMS_ROLE" $role -}}
+{{- end -}}

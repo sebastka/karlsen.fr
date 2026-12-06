@@ -1,0 +1,6 @@
+{{- /* security.txt (RFC 9116): clearsigned offline, so copied byte for byte from security_txt.file */ -}}
+{{- with site.Params.security_txt.file -}}
+  {{- $file := resources.Get . -}}
+  {{- if not $file -}}{{- errorf "wellknown: security_txt.file %q not found in assets" . -}}{{- end -}}
+  {{- ($file | resources.Copy ".well-known/security.txt").Publish -}}
+{{- end -}}

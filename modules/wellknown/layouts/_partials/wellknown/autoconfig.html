@@ -1,0 +1,9 @@
+{{- /*
+  Thunderbird autoconfig. Context: dict "path", either
+  ".well-known/autoconfig/mail/config-v1.1.xml" (on the domain) or
+  "mail/config-v1.1.xml" (on autoconfig.<domain>).
+*/ -}}
+{{- with site.Params.mail -}}
+  {{- $data := merge . (dict "domain" site.Params.domain) -}}
+  {{- (resources.Get "wellknown/config-v1.1.xml" | resources.ExecuteAsTemplate $.path $data).Publish -}}
+{{- end -}}

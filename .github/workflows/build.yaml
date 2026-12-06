@@ -1,7 +1,7 @@
 ---
 name: Build and push
 
-on:
+'on':
   workflow_dispatch:
   pull_request:
   push:
@@ -51,33 +51,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           shellcheck --version
-          shellcheck .bin/*.sh
-
-      # Every symlink in the tree is relative and must still resolve once the
-      # directories are copied side by side under /mnt/karlsenfr in the image,
-      # e.g. other/.well-known -> ../www/.well-known/. A link that escapes the
-      # repo root would silently ship as a dangling entry in a scratch image.
-      - name: Check symlinks resolve inside the repo
-        if: ${{ !cancelled() }}
-        run: |
-          status=0
-          while IFS= read -r link; do
-            target=$(readlink -m "$link")
-            if [ ! -e "$target" ]; then
-              echo "::error file=${link}::Dangling symlink -> $(readlink "$link")"; status=1
-            elif [ "${target#"${PWD}/"}" = "$target" ]; then
-              echo "::error file=${link}::Symlink escapes the repo -> $(readlink "$link")"; status=1
-            fi
-          done < <(git ls-files -s | sed -n 's/^120000 [0-9a-f]* [0-9]\t//p')
-          exit "$status"
+          shellcheck bin/*.sh
 
       # RFC 9116 requires Expires to be in the future, so an expired file fails
-      # the build rather than shipping. www/.well-known/security.txt is
+      # the build rather than shipping. assets/well-known/security.txt is
       # clearsigned with an offline key and CI cannot regenerate it.
       - name: Check security.txt expiry
         if: ${{ !cancelled() }}
         run: |
-          file=www/.well-known/security.txt
+          file=assets/well-known/security.txt
 
           expires=$(sed -n 's/^Expires: //p' "$file" | head -n1)
           if [ -z "$expires" ]; then
@@ -94,11 +76,27 @@ jobs:
           echo "security.txt expires ${expires} (${left} days)"
 
           if [ "$left" -lt 0 ]; then
-            echo "::error file=${file}::Expired ${left#-} days ago; re-run .bin/gen_securitytxt.sh"
+            echo "::error file=${file}::Expired ${left#-} days ago; re-run bin/gen_securitytxt.sh"
             exit 1
           elif [ "$left" -lt 30 ]; then
-            echo "::warning file=${file}::Expires in ${left} days; re-run .bin/gen_securitytxt.sh"
+            echo "::warning file=${file}::Expires in ${left} days; re-run bin/gen_securitytxt.sh"
           fi
+
+      # The final stage is a Docker Hardened Image. Dependabot-triggered runs only
+      # see Dependabot secrets, hence the username's fallback to a secret.
+      - name: Log in to dhi.io
+        if: ${{ !cancelled() }}
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f  # v4.6.0
+        with:
+          registry: dhi.io
+          username: ${{ vars.DOCKERHUB_USERNAME || secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Pull requests never reach the docker job, so build the image here: a
+      # template error or a missing asset fails the check instead of the push.
+      - name: Build the image
+        if: ${{ !cancelled() }}
+        run: docker build .
 
   docker:
     name: Build and push Docker image
@@ -128,6 +126,15 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The final stage is a Docker Hardened Image. Dependabot-triggered runs only
+      # see Dependabot secrets, hence the username's fallback to a secret.
+      - name: Log in to dhi.io
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f  # v4.6.0
+        with:
+          registry: dhi.io
+          username: ${{ vars.DOCKERHUB_USERNAME || secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       # One immutable tag per commit. Deploys pin a digest or an exact tag.
       - name: Compute image ref

@@ -1,0 +1,12 @@
+{{- /*
+  Publishes an asset as <name>.<first 8 hex of its SHA-256>.<ext> and returns
+  dict "url" "integrity". The version in the filename lets the web server serve
+  it immutable (it matches \.[0-9a-f]{8}\.(css|js|svg)$). Assets are never minified,
+  so the SRI hash only changes when the file does. A site overrides an asset by
+  shipping its own file at the same path under assets/.
+*/ -}}
+{{- $r := resources.Get . -}}
+{{- if not $r -}}{{- errorf "prompt: asset %q not found" . -}}{{- end -}}
+{{- $ext := path.Ext . -}}
+{{- $name := printf "%s.%s%s" (strings.TrimSuffix $ext .) (substr (sha256 $r.Content) 0 8) $ext -}}
+{{- return dict "url" ($r | resources.Copy $name).RelPermalink "integrity" (partial "prompt/integrity.html" .) -}}

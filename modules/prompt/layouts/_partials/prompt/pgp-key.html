@@ -1,0 +1,6 @@
+{{- /*
+  URL of the owner's binary OpenPGP key, opened in a dialog by js/main.js.
+  Defaults to params.prompt.pgp_key; a site can override this partial to
+  compute it (from WKD, for instance). Return "" for no key.
+*/ -}}
+{{- return site.Params.prompt.pgp_key | default "" -}}

@@ -1,0 +1,19 @@
+{{- /*
+  WKD: hu/<hash> per identity with a key, and an empty policy.
+  Context: dict "prefix" (default ".well-known/openpgpkey", the direct method;
+  ".well-known/openpgpkey/<domain>" for the advanced method on openpgpkey.<domain>).
+*/ -}}
+{{- $prefix := .prefix | default ".well-known/openpgpkey" -}}
+{{- $keys := 0 -}}
+{{- range $id := partial "wellknown/identities.html" . -}}
+  {{- with $id.key -}}
+    {{- $key := resources.Get . -}}
+    {{- if not $key -}}{{- errorf "wellknown: key %q not found in assets" . -}}{{- end -}}
+    {{- $local := index (split $id.email "@") 0 -}}
+    {{- ($key | resources.Copy (printf "%s/hu/%s" $prefix (partial "wellknown/wkd-hash.html" $local))).Publish -}}
+    {{- $keys = add $keys 1 -}}
+  {{- end -}}
+{{- end -}}
+{{- if $keys -}}
+  {{- (resources.FromString (printf "%s/policy" $prefix) "").Publish -}}
+{{- end -}}

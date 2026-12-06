@@ -1,0 +1,11 @@
+{{- define "main" }}
+            <header class="page-header">
+                <h1>{{ .Title }}</h1>
+            </header>
+
+            {{- with .Content }}
+            {{ . }}
+            {{- end }}
+
+            {{- partial "prompt/page-list.html" .Pages }}
+{{- end }}

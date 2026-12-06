@@ -1,0 +1,2 @@
+{{- /* index.html redirecting to the homepage (HSTS preload forbids redirecting before the HTTPS headers are served) */ -}}
+{{- (resources.FromString "index.html" (partial "wellknown/redirect.html" .)).Publish -}}

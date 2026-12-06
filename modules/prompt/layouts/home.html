@@ -1,0 +1,20 @@
+{{- define "main" }}
+            <div class="hero">
+                <h1 class="ps1">{{ partial "prompt/ps1.html" (dict "page" . "banner" true) }}</h1>
+                {{- partial "prompt/links.html" . }}
+
+                {{- with .Content }}
+                <div class="hero-content">
+                    {{ . }}
+                </div>
+                {{- end }}
+
+                {{- with .RegularPages | first 5 }}
+                <section class="recent" aria-label="Recent">
+                    {{- partial "prompt/page-list.html" . }}
+                </section>
+                {{- end }}
+            </div>
+
+            {{- partial "prompt/pgp-dialog.html" . }}
+{{- end }}

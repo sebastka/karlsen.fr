@@ -1,0 +1,16 @@
+{{- /*
+  WKD hash of a local part (draft-koch-openpgp-webkey-service, section 3.1):
+  z-base-32 of the SHA-1 of the lowercased local part. Hugo has no z-base-32,
+  so the 160-bit digest is read 20 bits (5 hex digits) at a time, each giving
+  4 z-base-32 characters.
+*/ -}}
+{{- $alphabet := "ybndrfg8ejkmcpqxot1uwisza345h769" -}}
+{{- $hex := sha1 (lower .) -}}
+{{- $out := "" -}}
+{{- range $i := seq 0 7 -}}
+  {{- $n := int (printf "0x%s" (substr $hex (mul $i 5) 5)) -}}
+  {{- range $j := seq 3 -1 0 -}}
+    {{- $out = printf "%s%s" $out (substr $alphabet (mod (div $n (int (pow 32 $j))) 32) 1) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

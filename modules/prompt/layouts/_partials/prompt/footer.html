@@ -1,0 +1,7 @@
+        <footer class="site-footer">
+            {{- partial "prompt/links.html" . }}
+            <p>
+                {{- with site.Params.author }}© {{ now.Year }} {{ . }}{{ end }}
+                {{- with site.Home.OutputFormats.Get "rss" }} · <a href="{{ .RelPermalink }}">RSS</a>{{ end -}}
+            </p>
+        </footer>

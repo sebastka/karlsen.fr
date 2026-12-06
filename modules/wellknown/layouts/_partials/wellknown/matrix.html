@@ -1,0 +1,9 @@
+{{- /* Matrix delegation (spec: client-server and server-server discovery) */ -}}
+{{- with site.Params.matrix -}}
+  {{- with .homeserver -}}
+    {{- (resources.FromString ".well-known/matrix/client" (printf "%s\n" (jsonify (dict "indent" "  ") (dict "m.homeserver" (dict "base_url" .))))).Publish -}}
+  {{- end -}}
+  {{- with .server -}}
+    {{- (resources.FromString ".well-known/matrix/server" (printf "%s\n" (jsonify (dict "indent" "  ") (dict "m.server" .)))).Publish -}}
+  {{- end -}}
+{{- end -}}

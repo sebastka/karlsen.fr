@@ -1,0 +1,15 @@
+{{- /*
+  An SVG from assets/, inlined so that it takes the text colour (fill:
+  currentColor in css/main.css) in both themes. The XML prolog, comments and
+  style attributes go: the CSP forbids inline styles.
+*/ -}}
+{{- $r := resources.Get . -}}
+{{- if not $r -}}{{- errorf "prompt: icon %q not found" . -}}{{- end -}}
+{{- $svg := $r.Content
+  | replaceRE `(?s)<\?xml.*?\?>` ""
+  | replaceRE `(?s)<!--.*?-->` ""
+  | replaceRE `\s(style|fill|color)="[^"]*"` ""
+  | strings.TrimSpace
+-}}
+{{- $svg = replaceRE `^<svg` `<svg class="icon" aria-hidden="true" focusable="false"` $svg | safeHTML -}}
+{{- return $svg -}}

@@ -1,0 +1,8 @@
+{{- /* Libravatar: /avatar/<md5> and /avatar/<sha256> of the address, extensionless */ -}}
+{{- range $id := partial "wellknown/identities.html" . -}}
+  {{- with $id.avatar -}}
+    {{- $img := resources.Get .file -}}
+    {{- ($img | resources.Copy (printf "avatar/%s" (sha256 $id.email))).Publish -}}
+    {{- ($img | resources.Copy (printf "avatar/%s" (md5 $id.email))).Publish -}}
+  {{- end -}}
+{{- end -}}

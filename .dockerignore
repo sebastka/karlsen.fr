@@ -1,0 +1,9 @@
+# Deny by default: only the sources reach the build context
+*
+!assets/
+!bin/build.sh
+!config/
+!content/
+!layouts/
+!modules/
+!nginx/

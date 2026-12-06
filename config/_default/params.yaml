@@ -1,0 +1,62 @@
+---
+# Hugo lowercases parameter keys, so every key here is lowercase or snake_case.
+
+# Discovery data, read by modules/wellknown
+domain: karlsen.fr
+homepage: https://www.karlsen.fr/
+oidc_issuer: https://auth.karlsen.fr
+
+# security.txt (RFC 9116), written and clearsigned offline by bin/gen_securitytxt.sh
+security_txt:
+  file: well-known/security.txt  # Under assets/
+  languages: [en, 'no', fr]      # Quoted: YAML 1.1 reads a bare no as false
+
+# BIMI logo, at https://www.karlsen.fr/bimi.svg (the default._bimi TXT record)
+bimi:
+  logo: logo.svg   # Under assets/: SVG Tiny PS, as BIMI requires
+
+matrix:
+  homeserver: https://matrix.karlsen.fr
+  server: matrix.karlsen.fr:443
+
+mail:
+  display_name: Karlsen.fr
+  display_short_name: Karlsen
+  imap: {hostname: imap.domeneshop.no, port: 993}
+  smtp: {hostname: smtp.domeneshop.no, port: 465}
+
+mta_sts:
+  mode: enforce
+  mx: [mx.domeneshop.no]
+  max_age: 1209600
+
+# The identity whose avatar is the domain's default (/.well-known/avatars/)
+default_avatar: sebastian
+
+# One entry per person on the domain. email defaults to <local>@<domain>.
+# key: binary OpenPGP key under assets/, published for WKD (gpg --export <fingerprint> >assets/keys/<local>.pgp)
+# avatar: image under assets/, published for Libravatar and WebFinger; avatar.original, the uncropped
+#   photo, is published as /.well-known/avatars/<local>.original.<ext>
+identities:
+  - local: sebastian
+    key: keys/sebastian.pgp
+    avatar: {file: avatars/sebastian.jpg, alt: Portrait photograph of Sebastian Karlsen, original: avatars/sebastian.original.jpg}
+    profile: https://www.karlsen.fr/
+    aliases: [https://www.karlsen.fr/, https://karlsen.fr/]
+
+# The site (modules/prompt), and its WKD key (layouts/_partials/prompt/pgp-key.html)
+owner: sebastian
+description: Sebastian Karlsen's portfolio
+keywords: karlsen, sebastian, portfolio
+author: Sebastian Karlsen
+
+prompt:
+  user: sebastian
+  host: karlsen.fr
+  banner: karlsen.fr.ascii   # Under assets/: the host, drawn on the home page
+  favicon: logo.svg          # Under assets/, published with a content-hashed name
+  links:
+    - {title: GitHub, href: https://github.com/sebastka, icon: icons/github.svg}
+    # - {title: Forgejo, href: https://git.karlsen.fr/sebastian, icon: icons/forgejo.svg}
+    - {title: Matrix, label: 'Matrix: @sebastian:karlsen.fr', href: 'https://matrix.to/#/@sebastian:karlsen.fr', icon: icons/matrix.svg}
+    - {title: LinkedIn, href: https://www.linkedin.com/in/sebastka/, icon: icons/linkedin.svg}

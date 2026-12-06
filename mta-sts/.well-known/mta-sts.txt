@@ -1,4 +1,0 @@
-version: STSv1
-mode: enforce
-mx: mx.domeneshop.no
-max_age: 1209600

@@ -1,0 +1,12 @@
+{{- /* params.prompt.links, then the PGP key (prompt/pgp-key.html) when there is one */ -}}
+{{- $key := partial "prompt/pgp-key.html" . -}}
+{{- if or site.Params.prompt.links $key }}
+                <nav class="links" aria-label="Elsewhere">
+                    {{- range site.Params.prompt.links }}
+                    <a href="{{ .href }}" title="{{ .title }}" aria-label="{{ .label | default .title }}" rel="me noopener" target="_blank">{{ partial "prompt/icon.html" .icon }}</a>
+                    {{- end }}
+                    {{- with $key }}
+                    <a href="{{ . }}" class="pgp-link" title="PGP public key" aria-label="PGP public key">{{ partial "prompt/icon.html" "icons/key.svg" }}</a>
+                    {{- end }}
+                </nav>
+{{- end }}

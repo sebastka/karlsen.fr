@@ -1,0 +1,20 @@
+{{- /* The domain's default avatar, /.well-known/avatars/ (schema 0.2.0), and each identity's uncropped original */ -}}
+{{- $p := site.Params -}}
+{{- range $id := partial "wellknown/identities.html" . -}}
+  {{- with and $id.avatar $id.avatar.original -}}
+    {{- $original := resources.Get . -}}
+    {{- if not $original -}}{{- errorf "wellknown: avatar.original %q not found in assets" . -}}{{- end -}}
+    {{- ($original | resources.Copy (printf ".well-known/avatars/%s.original%s" $id.local (path.Ext .))).Publish -}}
+  {{- end -}}
+{{- end -}}
+{{- with $p.default_avatar -}}
+  {{- $local := . -}}
+  {{- $id := index (where (partial "wellknown/identities.html" $) "local" $local) 0 -}}
+  {{- if not (and $id $id.avatar) -}}{{- errorf "wellknown: default_avatar %q is not an identity with an avatar" $local -}}{{- end -}}
+  {{- $img := resources.Get $id.avatar.file -}}
+  {{- $url := printf "/.well-known/avatars/default%s" (path.Ext $id.avatar.file) -}}
+  {{- ($img | resources.Copy (strings.TrimPrefix "/" $url)).Publish -}}
+  {{- $avatar := dict "altText" ($id.avatar.alt | default "") "animated" false "ratio" ($id.avatar.ratio | default (slice 1 1)) "tags" ($id.avatar.tags | default slice) "url" $url -}}
+  {{- $manifest := dict "avatars" (slice $avatar) "schemaVersion" (slice 0 2 0) "source" (dict "domain" $p.domain) -}}
+  {{- (resources.FromString ".well-known/avatars/manifest.json" (printf "%s\n" (jsonify (dict "indent" "  ") $manifest))).Publish -}}
+{{- end -}}

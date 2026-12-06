@@ -1,0 +1,7 @@
+{{- /* Everything served under the domain's own /.well-known/ */ -}}
+{{- partial "wellknown/security-txt.html" . -}}
+{{- partial "wellknown/wkd.html" dict -}}
+{{- partial "wellknown/webfinger.html" . -}}
+{{- partial "wellknown/matrix.html" . -}}
+{{- partial "wellknown/avatars.html" . -}}
+{{- partial "wellknown/autoconfig.html" (dict "path" ".well-known/autoconfig/mail/config-v1.1.xml") -}}

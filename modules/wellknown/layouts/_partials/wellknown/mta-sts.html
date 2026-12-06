@@ -1,0 +1,7 @@
+{{- /* MTA-STS policy (RFC 8461), for mta-sts.<domain> */ -}}
+{{- with site.Params.mta_sts -}}
+  {{- $lines := slice "version: STSv1" (printf "mode: %s" .mode) -}}
+  {{- range .mx -}}{{- $lines = $lines | append (printf "mx: %s" .) -}}{{- end -}}
+  {{- $lines = $lines | append (printf "max_age: %d" (int .max_age)) -}}
+  {{- (resources.FromString ".well-known/mta-sts.txt" (printf "%s\n" (delimit $lines "\n"))).Publish -}}
+{{- end -}}

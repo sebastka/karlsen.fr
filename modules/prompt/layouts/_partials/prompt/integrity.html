@@ -1,0 +1,2 @@
+{{- /* SRI hash (sha384-...) of an asset, without publishing it */ -}}
+{{- return (resources.Get . | fingerprint "sha384").Data.Integrity -}}

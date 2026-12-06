@@ -1,0 +1,16 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Contact: mailto:sebastian@karlsen.fr
+Expires: 2027-09-06T11:51:24Z
+Encryption: https://www.karlsen.fr/.well-known/openpgpkey/hu/5cndseni3c7rxczmbppqz78bn1wcr114
+Preferred-Languages: en, no, fr
+Canonical: https://www.karlsen.fr/.well-known/security.txt
+
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQTvRDUylUXYMdbpb701SVMUvlcdowUCaxVMPAAKCRA1SVMUvlcd
+o3T1AQCCWuLLHrAhQQBSo/XvqXQ7Fy//K7odi1Iy5Lx8DxQsbAEAiwP9nNifJZPb
+j87/pgrs+zVQJj33nXmOEWtNfImNawQ=
+=x4Br
+-----END PGP SIGNATURE-----

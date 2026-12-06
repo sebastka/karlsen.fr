@@ -1,0 +1,42 @@
+{{- /* The PGP key dialog, opened by .pgp-link (js/main.js) */ -}}
+{{- with partial "prompt/pgp-key.html" . }}
+            <dialog id="pgp-dialog" aria-label="PGP public key">
+                <button id="pgp-close" type="button" aria-label="Close">&times;</button>
+
+                <dl>
+                    <dt>User ID</dt>
+                    <dd><pre id="pgp-uid"></pre></dd>
+
+                    <dt>Fingerprint</dt>
+                    <dd>
+                        <pre id="pgp-fpr"></pre>
+                        <button class="copy" type="button" data-copy="pgp-fpr" title="Copy fingerprint" aria-label="Copy fingerprint"><svg aria-hidden="true"><use href="#icon-copy"></use></svg></button>
+                    </dd>
+
+                    <dt>Key ID</dt>
+                    <dd>
+                        <pre id="pgp-keyid"></pre>
+                        <button class="copy" type="button" data-copy="pgp-keyid" title="Copy key ID" aria-label="Copy key ID"><svg aria-hidden="true"><use href="#icon-copy"></use></svg></button>
+                    </dd>
+
+                    <dt>Created</dt>
+                    <dd><pre id="pgp-created"></pre></dd>
+
+                    <dt>Expires</dt>
+                    <dd><pre id="pgp-expires"></pre></dd>
+                </dl>
+
+                <p id="pgp-error"></p>
+
+                <div id="pgp-armor-wrap">
+                    <div class="bar">
+                        <button class="copy" type="button" data-copy="pgp-armor" title="Copy public key" aria-label="Copy public key"><svg aria-hidden="true"><use href="#icon-copy"></use></svg></button>
+                    </div>
+                    <pre id="pgp-armor"></pre>
+                </div>
+
+                <p class="actions">
+                    <a href="{{ . }}" download="publickey.pgp" id="pgp-download">download</a>
+                </p>
+            </dialog>
+{{- end }}

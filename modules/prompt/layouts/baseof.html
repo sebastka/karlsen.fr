@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale | default "en" }}">
+    <head>
+{{ partial "prompt/head.html" . }}
+    </head>
+
+    <body class="kind-{{ .Kind }}">
+        {{- partial "prompt/toggle.html" . }}
+        {{- /* The home page draws its own prompt and links (home.html) */}}
+        {{- if not .IsHome }}
+        {{- block "header" . }}{{ partial "prompt/header.html" . }}{{ end }}
+        {{- end }}
+
+        <main id="main">
+            {{- block "main" . }}{{ end }}
+        </main>
+
+        {{- if not .IsHome }}
+        {{- block "footer" . }}{{ partial "prompt/footer.html" . }}{{ end }}
+        {{- end }}
+        {{- partial "prompt/sprite.html" . }}
+    </body>
+</html>

@@ -1,0 +1,16 @@
+{{- /*
+  The shell prompt: user@host:path$. Context: dict "page" (the page, for the
+  path) and "banner" (true to draw the host with params.prompt.banner).
+*/ -}}
+{{- $p := site.Params.prompt -}}
+{{- $path := "~" -}}
+{{- if not (or .page.IsHome (eq .page.Kind "404")) -}}
+  {{- $path = printf "~%s" (strings.TrimSuffix "/" .page.RelPermalink) -}}
+{{- end -}}
+<span class="user">{{ $p.user }}</span><span class="at">@</span>
+{{- if and .banner $p.banner -}}
+<span class="host banner" role="img" aria-label="{{ $p.host }}">{{ (resources.Get $p.banner).Content | strings.TrimRight "\n" }}</span>
+{{- else -}}
+<span class="host">{{ $p.host }}</span>
+{{- end -}}
+<span class="sep">:</span><span class="dir">{{ $path }}</span><span class="sigil">$</span>

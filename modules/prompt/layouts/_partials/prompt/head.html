@@ -1,0 +1,35 @@
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark">
+
+        <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+        {{- with .Description | default site.Params.description }}
+        <meta name="description" content="{{ . }}">
+        {{- end }}
+        {{- with site.Params.keywords }}
+        <meta name="keywords" content="{{ . }}">
+        {{- end }}
+        {{- with site.Params.author }}
+        <meta name="author" content="{{ . }}">
+        {{- end }}
+        {{- if ne .Kind "404" }}
+        <link rel="canonical" href="{{ .Permalink }}">
+        {{- end }}
+        {{- with site.Params.prompt.favicon }}
+        {{- with partial "prompt/asset.html" . }}
+        <link rel="icon" href="{{ .url }}" type="image/svg+xml">
+        {{- end }}
+        {{- end }}
+        {{- range .AlternativeOutputFormats }}
+        <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ site.Title }}">
+        {{- end }}
+
+        {{- with partial "prompt/asset.html" "css/main.css" }}
+
+        <link href="{{ .url }}" rel="stylesheet" integrity="{{ .integrity }}" crossorigin="anonymous">
+        {{- end }}
+
+        {{- /* Not deferred: it sets the colour theme before the body is painted */ -}}
+        {{- with partial "prompt/asset.html" "js/main.js" }}
+        <script src="{{ .url }}" integrity="{{ .integrity }}" crossorigin="anonymous"></script>
+        {{- end }}

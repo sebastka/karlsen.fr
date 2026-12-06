@@ -1,0 +1,34 @@
+---
+# The www build (bin/build.sh). The other hostnames are built with the
+# discovery environment (config/discovery/), which renders no pages.
+baseURL: https://www.karlsen.fr/
+locale: en
+title: Karlsen.fr
+
+# The look comes from modules/prompt, the discovery documents from
+# modules/wellknown: both are imported like themes, prompt first.
+themesDir: modules
+module:
+  imports:
+    - path: prompt
+    - path: wellknown
+
+# No tags or categories yet: drop these to enable them (and give pages tags)
+disableKinds: [taxonomy, term]
+disableHugoGeneratorInject: true
+
+# The home page's wellknown output runs layouts/home.wellknown.html, which
+# publishes the discovery documents and renders nothing (so no file is written).
+outputFormats:
+  wellknown: {mediaType: text/html, baseName: wellknown, notAlternative: true}
+outputs:
+  home: [html, rss, wellknown]
+
+# Code highlighting with CSS classes, coloured by modules/prompt in both themes:
+# the default inline style attributes are fixed colours, and the CSP blocks them.
+markup:
+  highlight:
+    noClasses: false
+
+menus:
+  main: []    # e.g. {name: posts, pageRef: /posts, weight: 10}

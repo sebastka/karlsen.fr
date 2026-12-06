@@ -1,0 +1,32 @@
+{{- /*
+  WebFinger (RFC 7033) JRDs: webfinger.<local>.json per identity, and
+  webfinger.default.json for any other account, whose subject is the
+  __RESOURCE__ placeholder: the web server routes on ?resource= and
+  substitutes the account.
+*/ -}}
+{{- $p := site.Params -}}
+{{- $common := slice -}}
+{{- with $p.oidc_issuer -}}
+  {{- $common = $common | append (dict "rel" "http://openid.net/specs/connect/1.0/issuer" "href" . "titles" (dict "en" "OpenID Connect issuer")) -}}
+{{- end -}}
+
+{{- range $id := partial "wellknown/identities.html" . -}}
+  {{- $links := $common -}}
+  {{- with $id.profile -}}
+    {{- $links = $links | append (dict "rel" "http://webfinger.net/rel/profile-page" "href" . "type" "text/html" "titles" (dict "en" "Homepage")) -}}
+  {{- end -}}
+  {{- with $id.avatar -}}
+    {{- $img := resources.Get .file -}}
+    {{- $href := printf "%savatar/%s" $p.homepage (sha256 $id.email) -}}
+    {{- if eq $id.local $p.default_avatar -}}
+      {{- $href = printf "%s.well-known/avatars/default%s" $p.homepage (path.Ext .file) -}}
+    {{- end -}}
+    {{- $links = $links | append (dict "rel" "http://webfinger.net/rel/avatar" "href" $href "type" $img.MediaType.Type "titles" (dict "en" "Portrait photograph")) -}}
+  {{- end -}}
+  {{- $aliases := slice (printf "mailto:%s" $id.email) | append ($id.aliases | default slice) -}}
+  {{- $jrd := dict "subject" (printf "acct:%s@%s" $id.local $p.domain) "aliases" $aliases "links" $links -}}
+  {{- (resources.FromString (printf ".well-known/webfinger.%s.json" $id.local) (printf "%s\n" (jsonify (dict "indent" "  ") $jrd))).Publish -}}
+{{- end -}}
+
+{{- $default := dict "subject" "__RESOURCE__" "links" $common -}}
+{{- (resources.FromString ".well-known/webfinger.default.json" (printf "%s\n" (jsonify (dict "indent" "  ") $default))).Publish -}}

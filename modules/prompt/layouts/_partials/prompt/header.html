@@ -1,0 +1,10 @@
+        <header class="site-header">
+            <a class="ps1" href="{{ "/" | relURL }}" aria-label="{{ site.Title }}: home">{{ partial "prompt/ps1.html" (dict "page" .) }}</a>
+            {{- with site.Menus.main }}
+            <nav aria-label="Main">
+                {{- range . }}
+                <a href="{{ .URL }}"{{ if $.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>{{ .Name }}</a>
+                {{- end }}
+            </nav>
+            {{- end }}
+        </header>

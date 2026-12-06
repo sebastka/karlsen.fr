@@ -1,0 +1,2 @@
+{{- /* Overrides the theme's: the owner's key where WKD publishes it (modules/wellknown) */ -}}
+{{- return printf "/.well-known/openpgpkey/hu/%s" (partial "wellknown/wkd-hash.html" site.Params.owner) -}}

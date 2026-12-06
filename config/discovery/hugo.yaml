@@ -1,0 +1,7 @@
+---
+# Every hostname but www: no pages, no static files, only what
+# layouts/home.wellknown.html publishes for the role in HUGO_PARAMS_ROLE.
+disableKinds: ['404', page, rss, section, sitemap, taxonomy, term]
+outputs:
+  home: [wellknown]
+staticDir: [no-static]   # A directory that does not exist: static/ belongs to www

@@ -1,0 +1,17 @@
+{{- /*
+  The Content-Security-Policy the theme's pages need, for the web server to send.
+  The script is pinned by its SRI hash ('self' only serves browsers without
+  'strict-dynamic'), so the policy has to be regenerated whenever js/main.js
+  changes: generating it here keeps the two in step.
+*/ -}}
+{{- $directives := slice
+  "default-src 'none'"
+  "style-src-elem 'self'"
+  (printf "script-src-elem 'strict-dynamic' '%s' 'self'" (partial "prompt/integrity.html" "js/main.js"))
+  "img-src 'self'"
+  "connect-src 'self'"
+  "frame-ancestors 'none'"
+  "form-action 'none'"
+  "base-uri 'none'"
+-}}
+{{- return printf "%s;" (delimit $directives "; ") -}}
