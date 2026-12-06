@@ -8,7 +8,7 @@ A Hugo module that publishes a domain's discovery documents from site parameters
 | `wellknown/wkd.html` | WKD keys and policy, direct (`prefix` omitted) or advanced method (`prefix: .well-known/openpgpkey/<domain>`) |
 | `wellknown/webfinger.html` | One JRD per identity (`webfinger.<local>.json`), and a catch-all `webfinger.default.json` whose subject is `__RESOURCE__`, for the web server to substitute |
 | `wellknown/nginx-webfinger.html` | nginx `map`s from `?resource=` to those JRDs (`$webfinger_file`) and to the decoded subject (`$webfinger_subject`), for the http context |
-| `wellknown/matrix.html` | Matrix client and server delegation |
+| `wellknown/matrix.html` | Matrix client and server delegation, and MatrixRTC foci (`rtc_foci`, MSC4143) in the client document |
 | `wellknown/avatars.html` | The domain's default avatar and its manifest, and each identity's uncropped original (`avatar.original`) as `<local>.original.<ext>` |
 | `wellknown/libravatar.html` | `/avatar/<md5>` and `/avatar/<sha256>` for each identity with an avatar |
 | `wellknown/autoconfig.html` | Thunderbird autoconfig, at `path` |

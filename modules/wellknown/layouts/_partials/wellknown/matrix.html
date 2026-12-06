@@ -1,7 +1,15 @@
 {{- /* Matrix delegation (spec: client-server and server-server discovery) */ -}}
 {{- with site.Params.matrix -}}
+  {{- $client := dict -}}
   {{- with .homeserver -}}
-    {{- (resources.FromString ".well-known/matrix/client" (printf "%s\n" (jsonify (dict "indent" "  ") (dict "m.homeserver" (dict "base_url" .))))).Publish -}}
+    {{- $client = merge $client (dict "m.homeserver" (dict "base_url" .)) -}}
+  {{- end -}}
+  {{- /* MatrixRTC (MSC4143): the foci Element Call uses, e.g. a LiveKit JWT service */ -}}
+  {{- with .rtc_foci -}}
+    {{- $client = merge $client (dict "org.matrix.msc4143.rtc_foci" .) -}}
+  {{- end -}}
+  {{- with $client -}}
+    {{- (resources.FromString ".well-known/matrix/client" (printf "%s\n" (jsonify (dict "indent" "  ") .))).Publish -}}
   {{- end -}}
   {{- with .server -}}
     {{- (resources.FromString ".well-known/matrix/server" (printf "%s\n" (jsonify (dict "indent" "  ") (dict "m.server" .)))).Publish -}}
