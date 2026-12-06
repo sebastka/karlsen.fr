@@ -19,7 +19,7 @@ matrix:
   homeserver: https://matrix.karlsen.fr
   server: matrix.karlsen.fr:443
   rtc_foci:  # MatrixRTC (MSC4143), in .well-known/matrix/client
-    - {type: livekit, livekit_service_url: https://livekit-jwt.karlsen.fr}
+    - {type: livekit, livekit_service_url: https://livekit-jwt.karlsen.fr:7443}
 
 mail:
   display_name: Karlsen.fr
