@@ -10,6 +10,11 @@ RUN ["/bin/sh", "bin/build.sh", "/tmp/site"]
 # request bodies never outgrow client_body_buffer_size (nginx/nginx.conf).
 RUN mkdir -p /tmp/nginx/client_body /tmp/nginx/proxy /tmp/nginx/fastcgi /tmp/nginx/uwsgi /tmp/nginx/scgi
 
+# The rendered trees alone (docker build --target site --output ...): CI checks
+# them against `nix build`, so the two Hugo versions cannot silently diverge
+FROM scratch AS site
+COPY --from=build /tmp/site /
+
 # nginx serves the trees as static files; Hugo does not run here
 FROM dhi.io/nginx:1.31.10-alpine3.24@sha256:a0b04955846d247ab2edfd3a7b31419454fbe260de06541a9a4b3036bf10512c
 COPY --from=build --chown=65532:65532 /tmp/nginx /var/lib/nginx/tmp

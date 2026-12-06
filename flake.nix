@@ -31,10 +31,13 @@
           packages = with pkgs; [
             hugo        # bin/build.sh, `hugo server`
             gnupg       # Key export, bin/gen_securitytxt.sh (gpg, gpg-wks-client)
-            jq          # bin/gen_securitytxt.sh
+            jq          # bin/gen_securitytxt.sh, bin/smoke-test.sh, bin/repo-settings.sh
+            openssl     # bin/smoke-test.sh
+            gh          # bin/repo-settings.sh
             actionlint  # The same linters as CI
             shellcheck
             yamllint
+            zizmor
           ];
         };
       });
