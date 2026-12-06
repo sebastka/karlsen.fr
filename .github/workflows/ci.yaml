@@ -1,15 +1,20 @@
 ---
-name: Build and push
+name: CI
 
 'on':
-  workflow_dispatch:
   pull_request:
   push:
     branches: [master]
-    paths-ignore:  # Do not build an image for changes that do not affect the image
-      - .github/**
-      - .yamllint.yaml
+    paths-ignore:  # Changes that cannot affect the image: no new image for them
+      - .github/repository/**
+      - .editorconfig
+      - .envrc
+      - .renovaterc.json5
+      - flake.lock
+      - flake.nix
       - README.md
+      - SECURITY.md
+  workflow_dispatch:
 
 defaults:
   run:
@@ -18,40 +23,46 @@ defaults:
 permissions:
   contents: read
 
-# Concurrency is declared per job rather than for the workflow
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Only superseded pull request runs are cancelled: every master commit is published.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    concurrency:
-      group: ${{ github.workflow }}-lint-${{ github.ref }}
-      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          fetch-depth: 1
+          persist-credentials: false
 
       - name: yamllint
         if: ${{ !cancelled() }}
-        run: |
-          pip install --disable-pip-version-check --quiet yamllint
-          yamllint --version
-          yamllint --strict -c .yamllint.yaml .
+        run: pipx run yamllint==1.38.0 --strict -c .yamllint.yaml .
 
       - name: actionlint
         if: ${{ !cancelled() }}
-        uses: docker://rhysd/actionlint@sha256:a0383f60d92601e2694e24b24d37df7b6a40bed7cedbc447611c50009bf02d94  # 1.7.9
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
         with:
           args: -color
+
+      # Workflow security: injection, credentials left behind, excessive permissions...
+      - name: zizmor
+        if: ${{ !cancelled() }}
+        run: pipx run zizmor==1.33.1 --offline .github/workflows
 
       - name: shellcheck
         if: ${{ !cancelled() }}
         run: |
           shellcheck --version
           shellcheck bin/*.sh
+
+      - name: JavaScript syntax
+        if: ${{ !cancelled() }}
+        run: find modules -name '*.js' -print0 | xargs -0 -n 1 node --check
 
       # RFC 9116 requires Expires to be in the future, so an expired file fails
       # the build rather than shipping. assets/well-known/security.txt is
@@ -82,42 +93,70 @@ jobs:
             echo "::warning file=${file}::Expires in ${left} days; re-run bin/gen_securitytxt.sh"
           fi
 
-      # The final stage is a Docker Hardened Image. Dependabot-triggered runs only
-      # see Dependabot secrets, hence the username's fallback to a secret.
+  test:
+    name: Site and image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086  # v31.11.5
+
+      # The final stage is a Docker Hardened Image
       - name: Log in to dhi.io
-        if: ${{ !cancelled() }}
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
           registry: dhi.io
-          username: ${{ vars.DOCKERHUB_USERNAME || secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Pull requests never reach the docker job, so build the image here: a
-      # template error or a missing asset fails the check instead of the push.
-      - name: Build the image
-        if: ${{ !cancelled() }}
-        run: docker build .
+      # The image renders the site with its Hugo, `nix build` and `hugo server`
+      # with the flake's: Renovate moves each on its own, so they must agree.
+      - name: Render the site with the image's Hugo and the flake's
+        run: |
+          docker build --target site --output type=local,dest=site-docker .
+          nix build --print-build-logs --out-link site-nix
+          diff --recursive site-nix site-docker
+          echo "Both Hugo builds render the same trees"
 
-  docker:
-    name: Build and push Docker image
-    needs: [lint]
-    if: github.event_name != 'pull_request'
+      - name: Build the image
+        run: docker build --tag karlsen-fr:ci .
+
+      # As the Deployment runs it: read-only root, no capabilities, no volume
+      - name: Start the image
+        run: |
+          docker run --detach --name site --read-only --user 65532:65532 --cap-drop ALL \
+            --security-opt no-new-privileges --publish 127.0.0.1:8080:8080 karlsen-fr:ci
+          curl --silent --output /dev/null --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/
+
+      - name: Smoke test
+        run: bin/smoke-test.sh http://127.0.0.1:8080
+
+      - name: nginx logs
+        if: ${{ always() }}
+        run: docker logs site 2>&1 | grep -vE '"(GET|HEAD) ' || true
+
+  publish:
+    name: Publish
+    needs: [lint, test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    concurrency:
-      group: ${{ github.workflow }}-docker-${{ github.ref }}
-      cancel-in-progress: false
     permissions:
-      contents: read
-      packages: write
+      contents: read    # Checkout
+      packages: write   # Push the image to GHCR
       id-token: write   # cosign keyless signing (OIDC)
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          fetch-depth: 1
+          persist-credentials: false
 
-      - name: Set up Buildx  # Use the docker-container driver to enable provenance and SBOM attestation features
+      - name: Set up Buildx  # The docker-container driver, for provenance and SBOM attestations
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
 
       - name: Log in to GHCR
@@ -127,13 +166,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # The final stage is a Docker Hardened Image. Dependabot-triggered runs only
-      # see Dependabot secrets, hence the username's fallback to a secret.
       - name: Log in to dhi.io
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
           registry: dhi.io
-          username: ${{ vars.DOCKERHUB_USERNAME || secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       # One immutable tag per commit. Deploys pin a digest or an exact tag.
@@ -173,8 +210,8 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.created=${{ steps.img.outputs.created }}
             org.opencontainers.image.licenses=NOASSERTION
-          provenance: mode=max   # full SLSA build provenance attestation
-          sbom: true             # generate + attach an SBOM attestation
+          provenance: mode=max   # Full SLSA build provenance attestation
+          sbom: true             # An SBOM attestation
 
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4

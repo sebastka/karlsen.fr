@@ -14,7 +14,7 @@ A Hugo site: the homepage and any pages under `content/`, drawn by the [prompt](
 | `modules/prompt/` | The theme |
 | `modules/wellknown/` | The discovery documents as a reusable Hugo module |
 | `nginx/` | The image's nginx configuration |
-| `bin/` | Build and security.txt scripts |
+| `bin/` | Build, smoke test, repository settings and security.txt scripts |
 
 ## Hostname roles
 
@@ -45,7 +45,31 @@ hugo new content posts/<name>.md
 build.sh          # every role, under public/
 nix build         # every role, under result/
 docker build .    # the image (if dhi.io refuses the pull: docker login dhi.io, with Docker Hub credentials)
+smoke-test.sh     # checks a running image, by default on http://127.0.0.1:8080
 ```
+
+## CI and updates
+
+[ci.yaml](.github/workflows/ci.yaml) runs on every pull request and every push to `master`:
+
+| Job | Checks |
+|---|---|
+| `Lint` | yamllint, actionlint, zizmor (workflow security), shellcheck, the theme's JavaScript, and that security.txt has not expired |
+| `Site and image` | The site rendered by the image's Hugo and by the flake's (`nix build`) must be identical; then the image runs as deployed (read-only, unprivileged) and [bin/smoke-test.sh](bin/smoke-test.sh) checks every hostname's content, routing and headers |
+| `Publish` | `master` only, once both pass: the image is pushed to GHCR with provenance and an SBOM, and signed with cosign |
+
+CodeQL analyses the workflows and the theme's script nightly. [Renovate](.renovaterc.json5) keeps the actions, images, linters and `flake.lock` current: it runs nightly and merges everything but majors once the checks pass, while security fixes are proposed at once.
+
+## Repository settings
+
+GitHub's settings for this repository are files: [.github/repository/settings.json](.github/repository/settings.json) (merge options, security features, Actions permissions) and [.github/repository/rulesets/](.github/repository/rulesets/) (pull requests, signed and linear history, the required checks). They are applied by hand, with admin rights:
+
+```sh
+repo-settings.sh check   # what differs from the files
+repo-settings.sh apply   # make GitHub match them
+```
+
+[repository.yaml](.github/workflows/repository.yaml) checks the rulesets nightly, and fails when GitHub no longer matches the files. The other settings need admin rights to read, so only `repo-settings.sh check` sees them.
 
 ## Keys and security.txt
 

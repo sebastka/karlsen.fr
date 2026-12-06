@@ -1,0 +1,7 @@
+* text=auto eol=lf
+
+# Published byte for byte
+*.jpg binary
+*.pgp binary
+*.xcf binary
+assets/well-known/security.txt -text

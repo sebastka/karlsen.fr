@@ -1,0 +1,81 @@
+// Renovate configuration: https://docs.renovatebot.com/configuration-options/
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    // Keep GitHub Actions pinned by commit SHA, with the version as comment.
+    'helpers:pinGitHubActionDigests',
+  ],
+
+  timezone: 'Europe/Oslo',
+  // Nightly, for updates and for merging them.
+  schedule: ['* 0-5 * * *'],
+  automergeSchedule: ['* 0-5 * * *'],
+  prHourlyLimit: 0,
+  prConcurrentLimit: 10,
+
+  // Everything but majors merges itself once the required checks pass (the
+  // default-branch ruleset, .github/repository/rulesets/): GitHub auto-merge,
+  // squash, so commits stay signed and linear.
+  automerge: true,
+  platformAutomerge: true,
+  automergeStrategy: 'squash',
+  // Let fresh releases settle before they are proposed (yanks, takedowns, compromised packages).
+  minimumReleaseAge: '3 days',
+
+  semanticCommits: 'enabled',
+  // flake.lock: its inputs, and the nixpkgs revision that pins the dev shell's Hugo.
+  // CI renders the site with both that Hugo and the image's, and fails if they differ.
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['* 0-5 * * *'],
+  },
+  nix: {enabled: true},
+  vulnerabilityAlerts: {
+    labels: ['security'],
+    // Security fixes are proposed at once, not at night.
+    schedule: ['at any time'],
+    minimumReleaseAge: null,
+  },
+
+  packageRules: [
+    {
+      description: 'Majors are reviewed by hand.',
+      matchUpdateTypes: ['major'],
+      automerge: false,
+      labels: ['major'],
+    },
+    {
+      description: 'nginx mainline is its odd minors (1.31, 1.33...): never move to the stable branch.',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['dhi.io/nginx'],
+      allowedVersions: '/^1\\.\\d*[13579]\\./',
+    },
+    {
+      description: 'Keep every image pinned by digest, with its tag for Renovate to follow.',
+      matchDatasources: ['docker'],
+      pinDigests: true,
+    },
+    {
+      groupName: 'GitHub Actions',
+      matchManagers: ['github-actions'],
+      matchDepTypes: ['action'],
+      matchUpdateTypes: ['minor', 'patch', 'digest', 'pin', 'pinDigest'],
+    },
+    {
+      groupName: 'Container images',
+      matchDatasources: ['docker'],
+      matchUpdateTypes: ['minor', 'patch', 'digest', 'pin', 'pinDigest'],
+    },
+  ],
+
+  customManagers: [
+    {
+      description: 'Linters CI runs through pipx.',
+      customType: 'regex',
+      managerFilePatterns: ['/^\\.github/workflows/.+\\.yaml$/'],
+      matchStrings: ['pipx run (?<depName>yamllint|zizmor)==(?<currentValue>[\\w.]+)'],
+      datasourceTemplate: 'pypi',
+    },
+  ],
+}

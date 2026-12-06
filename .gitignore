@@ -1,8 +1,11 @@
 .*
 !.dockerignore
+!.editorconfig
 !.envrc
+!.gitattributes
 !.github
 !.gitignore
+!.renovaterc.json5
 !.yamllint.yaml
 
 # Hugo output and cache
