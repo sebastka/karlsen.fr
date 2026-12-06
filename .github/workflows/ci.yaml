@@ -131,7 +131,10 @@ jobs:
         run: |
           docker run --detach --name site --read-only --user 65532:65532 --cap-drop ALL \
             --security-opt no-new-privileges --publish 127.0.0.1:8080:8080 karlsen-fr:ci
-          curl --silent --output /dev/null --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/
+          # Until nginx answers: before then, Docker's port proxy accepts the
+          # connection and resets it (curl exit 56), which --retry-connrefused
+          # alone does not retry
+          curl --silent --show-error --output /dev/null --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/
 
       - name: Smoke test
         run: bin/smoke-test.sh http://127.0.0.1:8080
