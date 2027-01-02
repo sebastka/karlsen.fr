@@ -52,7 +52,7 @@ jobs:
       # Workflow security: injection, credentials left behind, excessive permissions...
       - name: zizmor
         if: ${{ !cancelled() }}
-        run: pipx run zizmor==1.33.1 --offline .github/workflows
+        run: pipx run zizmor==1.34.0 --offline .github/workflows
 
       - name: shellcheck
         if: ${{ !cancelled() }}
